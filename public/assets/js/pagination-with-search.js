@@ -19,7 +19,7 @@ const beritaData = [
     link: "/berita/semakin-marak-kekerasan-seksual-dilingkungan-perguruan-tinggi-di-group-chat.html",
     featured: false
   },
-    {
+  {
     id: 2,
     title: "Pendaftaran PKD I",
     excerpt: "Pendaftaran PKD I PMII Rayon Inklusif Justicia UNESA.",
@@ -280,20 +280,40 @@ const beritaData = [
     featured: true
   },
   {
-  id: 28,
-  title: "Pojok Literasi Vol. 1: Satu Buku, Seribu Perspektif",
-  excerpt: "Pojok Literasi Vol. 1 PMII Rayon Inklusif Justicia UNESA menghadirkan ruang membaca, berdiskusi, dan bertukar perspektif dengan lebih dari 100 buku.",
-  date: "9 September 2026",
-  uploadDate: "2026-09-09",
-  image: "/assets/img/foto/pojok-literasi.webp",
-  link: "/berita/pojok-literasi-vol-1.html",
-  featured: true
+    id: 28,
+    title: "Pojok Literasi Vol. 1: Satu Buku, Seribu Perspektif",
+    excerpt: "Pojok Literasi Vol. 1 PMII Rayon Inklusif Justicia UNESA menghadirkan ruang membaca, berdiskusi, dan bertukar perspektif dengan lebih dari 100 buku.",
+    date: "9 September 2026",
+    uploadDate: "2026-09-09",
+    image: "/assets/img/foto/pojok-literasi.webp",
+    link: "/berita/pojok-literasi-vol-1.html",
+    featured: true
+  },
+  {
+    id: 29,
+    title: "MAPABA II PMII Rayon Inklusif Justicia UNESA: Meneguhkan Nalar Kritis dan Keberpihakan pada Keadilan",
+    excerpt: "MAPABA II PMII Rayon Inklusif Justicia UNESA 2026 sukses digelar dengan sesi motivasi khusus dari Bupati Mojokerto Gus Barra dan dukungan Ketua DPRD Provinsi Jawa Timur Cak Syafak.",
+    date: "17 Oktober 2026",
+    uploadDate: "2026-10-17",
+    image: "/assets/img/foto/MAPABA 2 (cover).webp",
+    link: "/berita/mapaba-2-rayon-inklusif-justicia-unesa.html",
+    featured: true
   }
 ];
 
 // Konfigurasi pagination
 let currentPage = 1;
 const itemsPerPage = 6;
+
+// Fungsi helper: urutkan berita berdasarkan tanggal unggah (terbaru dulu)
+function sortBeritaByUploadDate(data) {
+  return [...data].sort((a, b) => new Date(b.uploadDate) - new Date(a.uploadDate));
+}
+
+// Fungsi helper: urutkan berita berdasarkan ID (terbaru dulu)
+function sortBeritaById(data) {
+  return [...data].sort((a, b) => b.id - a.id);
+}
 
 // Fungsi untuk mendapatkan berita non-featured (untuk daftar berita)
 function getNonFeaturedBerita() {
@@ -314,10 +334,7 @@ function displayBerita(page) {
   const beritaContainer = document.getElementById('berita-list');
   if (!beritaContainer) return;
 
-  // 🔥 WAJIB: urut berdasarkan ID
-  const sortedData = sortBeritaById(
-    getNonFeaturedBerita()
-  );
+  const sortedData = getNonFeaturedBerita();
 
   const start = (page - 1) * itemsPerPage;
   const end = start + itemsPerPage;
@@ -333,12 +350,12 @@ function displayBerita(page) {
             <img src="${berita.image}" class="card-img-top img-news rounded" alt="${berita.title}">
             <div class="card-body ps-0">
               <h3 class="card-title">${berita.title}</h3>
-            </a>
-            <p class="card-text">${berita.excerpt}</p>
-            <p class="text-muted">
-              <i class="bi bi-calendar-event me-2"></i>${berita.date}
-            </p>
-          </div>
+            </div>
+          </a>
+          <p class="card-text">${berita.excerpt}</p>
+          <p class="text-muted">
+            <i class="bi bi-calendar-event me-2"></i>${berita.date}
+          </p>
         </div>
       </div>
     `;
@@ -352,31 +369,28 @@ function generatePagination() {
   const paginationContainer = document.getElementById('pagination-container');
   if (!paginationContainer) return;
 
-  const filteredData = sortBeritaById(
-    beritaData.filter(b => !b.featured)
-  );
-
+  const filteredData = getNonFeaturedBerita();
   const totalPages = Math.ceil(filteredData.length / itemsPerPage);
 
   let html = `
     <nav>
       <ul class="pagination justify-content-center">
         <li class="page-item ${currentPage === 1 ? 'disabled' : ''}">
-          <a class="page-link" href="#" onclick="goToPage(${currentPage - 1})">Previous</a>
+          <a class="page-link" href="#" onclick="goToPage(${currentPage - 1}); return false;">Previous</a>
         </li>
   `;
 
   for (let i = 1; i <= totalPages; i++) {
     html += `
       <li class="page-item ${i === currentPage ? 'active' : ''}">
-        <a class="page-link" href="#" onclick="goToPage(${i})">${i}</a>
+        <a class="page-link" href="#" onclick="goToPage(${i}); return false;">${i}</a>
       </li>
     `;
   }
 
   html += `
         <li class="page-item ${currentPage === totalPages ? 'disabled' : ''}">
-          <a class="page-link" href="#" onclick="goToPage(${currentPage + 1})">Next</a>
+          <a class="page-link" href="#" onclick="goToPage(${currentPage + 1}); return false;">Next</a>
         </li>
       </ul>
     </nav>
@@ -395,12 +409,7 @@ function goToPage(page) {
   currentPage = page;
   displayBerita(currentPage);
   generatePagination();
-  
-function sortBeritaByUploadDate(data) {
-  return [...data].sort((a, b) => new Date(b.uploadDate) - new Date(a.uploadDate));
-}
 
-  // Scroll ke bagian berita
   const beritaSection = document.getElementById('berita-terbaru');
   if (beritaSection) {
     beritaSection.scrollIntoView({ behavior: 'smooth' });
@@ -459,12 +468,12 @@ function displayFeaturedBerita() {
 
 // Fungsi untuk mencari berita
 function searchBerita(query) {
-  const nonFeatured = getNonFeaturedBerita();
+  const allData = sortBeritaByUploadDate([...beritaData]);
   if (!query || query.trim() === '') {
-    return nonFeatured;
+    return getNonFeaturedBerita();
   }
   const lowerQuery = query.toLowerCase();
-  return nonFeatured.filter(berita => 
+  return allData.filter(berita => 
     berita.title.toLowerCase().includes(lowerQuery) || 
     berita.excerpt.toLowerCase().includes(lowerQuery) ||
     berita.date.toLowerCase().includes(lowerQuery)
@@ -480,7 +489,7 @@ function handleSearch(event) {
   if (!beritaContainer) return;
   
   currentPage = 1;
-  const filtered = sortBeritaByUploadDate(searchBerita(query));
+  const filtered = searchBerita(query);
   const totalPages = Math.ceil(filtered.length / itemsPerPage);
   
   if (filtered.length === 0) {
@@ -507,12 +516,12 @@ function handleSearch(event) {
             <img src="${berita.image}" class="card-img-top img-news rounded" alt="${berita.title}">
             <div class="card-body ps-0">
               <h3 class="card-title">${berita.title}</h3>
-            </a>
-            <p class="card-text">${berita.excerpt}</p>
-            <p class="text-muted">
-              <i class="bi bi-calendar-event me-2"></i>${berita.date}
-            </p>
-          </div>
+            </div>
+          </a>
+          <p class="card-text">${berita.excerpt}</p>
+          <p class="text-muted">
+            <i class="bi bi-calendar-event me-2"></i>${berita.date}
+          </p>
         </div>
       </div>
     `;
@@ -525,20 +534,20 @@ function handleSearch(event) {
       <nav aria-label="Page navigation">
         <ul class="pagination justify-content-center">
           <li class="page-item ${currentPage === 1 ? 'disabled' : ''}">
-            <a class="page-link" href="#" onclick="searchGoToPage(${currentPage - 1}, '${query}'); return false;" tabindex="-1">Previous</a>
+            <a class="page-link" href="#" onclick="searchGoToPage(${currentPage - 1}, '${query.replace(/'/g, "\'")}'); return false;" tabindex="-1">Previous</a>
           </li>
     `;
     for (let i = 1; i <= totalPages; i++) {
-      paginationHtml += `<li class="page-item ${i === currentPage ? 'active' : ''}"><a class="page-link" href="#" onclick="searchGoToPage(${i}, '${query}'); return false;">${i}</a></li>`;
+      paginationHtml += `<li class="page-item ${i === currentPage ? 'active' : ''}"><a class="page-link" href="#" onclick="searchGoToPage(${i}, '${query.replace(/'/g, "\'")}'); return false;">${i}</a></li>`;
     }
-    paginationHtml += `<li class="page-item ${currentPage === totalPages ? 'disabled' : ''}"><a class="page-link" href="#" onclick="searchGoToPage(${currentPage + 1}, '${query}'); return false;">Next</a></li></ul></nav>`;
+    paginationHtml += `<li class="page-item ${currentPage === totalPages ? 'disabled' : ''}"><a class="page-link" href="#" onclick="searchGoToPage(${currentPage + 1}, '${query.replace(/'/g, "\'")}'); return false;">Next</a></li></ul></nav>`;
     paginationContainer.innerHTML = paginationHtml;
   }
 }
 
 // Fungsi untuk pindah halaman saat pencarian
 function searchGoToPage(page, query) {
-  const filtered = sortBeritaByUploadDate(searchBerita(query));
+  const filtered = searchBerita(query);
   const totalPages = Math.ceil(filtered.length / itemsPerPage);
   if (page < 1 || page > totalPages) return;
   currentPage = page;
@@ -549,17 +558,38 @@ function searchGoToPage(page, query) {
   const beritaToShow = filtered.slice(startIndex, endIndex);
   let html = '';
   beritaToShow.forEach(berita => {
-    html += `<div class="col-sm-6"><div class="card border-0"><a href="${berita.link}" class="text-decoration-none text-news"><img src="${berita.image}" class="card-img-top img-news rounded" alt="${berita.title}"><div class="card-body ps-0"><h3 class="card-title">${berita.title}</h3></a><p class="card-text">${berita.excerpt}</p><p class="text-muted"><i class="bi bi-calendar-event me-2"></i>${berita.date}</p></div></div></div>`;
+    html += `
+      <div class="col-sm-6">
+        <div class="card border-0">
+          <a href="${berita.link}" class="text-decoration-none text-news">
+            <img src="${berita.image}" class="card-img-top img-news rounded" alt="${berita.title}">
+            <div class="card-body ps-0">
+              <h3 class="card-title">${berita.title}</h3>
+            </div>
+          </a>
+          <p class="card-text">${berita.excerpt}</p>
+          <p class="text-muted">
+            <i class="bi bi-calendar-event me-2"></i>${berita.date}
+          </p>
+        </div>
+      </div>
+    `;
   });
   beritaContainer.innerHTML = html;
   const paginationContainer = document.getElementById('pagination-container');
   if (paginationContainer) {
-    let paginationHtml = `<nav aria-label="Page navigation"><ul class="pagination justify-content-center"><li class="page-item ${currentPage === 1 ? 'disabled' : ''}"><a class="page-link" href="#" onclick="searchGoToPage(${currentPage - 1}, '${query}'); return false;" tabindex="-1">Previous</a></li>`;
-    for (let i = 1; i <= totalPages; i++) paginationHtml += `<li class="page-item ${i === currentPage ? 'active' : ''}"><a class="page-link" href="#" onclick="searchGoToPage(${i}, '${query}'); return false;">${i}</a></li>`;
-    paginationHtml += `<li class="page-item ${currentPage === totalPages ? 'disabled' : ''}"><a class="page-link" href="#" onclick="searchGoToPage(${currentPage + 1}, '${query}'); return false;">Next</a></li></ul></nav>`;
+    let paginationHtml = `<nav aria-label="Page navigation"><ul class="pagination justify-content-center"><li class="page-item ${currentPage === 1 ? 'disabled' : ''}"><a class="page-link" href="#" onclick="searchGoToPage(${currentPage - 1}, '${query.replace(/'/g, "\'")}'); return false;" tabindex="-1">Previous</a></li>`;
+    for (let i = 1; i <= totalPages; i++) paginationHtml += `<li class="page-item ${i === currentPage ? 'active' : ''}"><a class="page-link" href="#" onclick="searchGoToPage(${i}, '${query.replace(/'/g, "\'")}'); return false;">${i}</a></li>`;
+    paginationHtml += `<li class="page-item ${currentPage === totalPages ? 'disabled' : ''}"><a class="page-link" href="#" onclick="searchGoToPage(${currentPage + 1}, '${query.replace(/'/g, "\'")}'); return false;">Next</a></li></ul></nav>`;
     paginationContainer.innerHTML = paginationHtml;
   }
   const beritaSection = document.getElementById('berita-terbaru');
   if (beritaSection) beritaSection.scrollIntoView({ behavior: 'smooth' });
 }
 
+// ===== INIT =====
+document.addEventListener("DOMContentLoaded", function () {
+  displayFeaturedBerita();
+  displayBerita(1);
+  generatePagination();
+});

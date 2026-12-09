@@ -19,7 +19,7 @@ const beritaData = [
     link: "/berita/semakin-marak-kekerasan-seksual-dilingkungan-perguruan-tinggi-di-group-chat.html",
     featured: false
   },
-    {
+  {
     id: 2,
     title: "Pendaftaran PKD I",
     excerpt: "Pendaftaran PKD I PMII Rayon Inklusif Justicia UNESA.",
@@ -280,14 +280,24 @@ const beritaData = [
     featured: true
   },
   {
-  id: 28,
-  title: "Pojok Literasi Vol. 1: Satu Buku, Seribu Perspektif",
-  excerpt: "Pojok Literasi Vol. 1 PMII Rayon Inklusif Justicia UNESA menghadirkan ruang membaca, berdiskusi, dan bertukar perspektif dengan lebih dari 100 buku.",
-  date: "9 September 2026",
-  uploadDate: "2026-09-09",
-  image: "/assets/img/foto/pojok-literasi.webp",
-  link: "/berita/pojok-literasi-vol-1.html",
-  featured: true
+    id: 28,
+    title: "Pojok Literasi Vol. 1: Satu Buku, Seribu Perspektif",
+    excerpt: "Pojok Literasi Vol. 1 PMII Rayon Inklusif Justicia UNESA menghadirkan ruang membaca, berdiskusi, dan bertukar perspektif dengan lebih dari 100 buku.",
+    date: "9 September 2026",
+    uploadDate: "2026-09-09",
+    image: "/assets/img/foto/pojok-literasi.webp",
+    link: "/berita/pojok-literasi-vol-1.html",
+    featured: true
+  },
+  {
+    id: 29,
+    title: "MAPABA II PMII Rayon Inklusif Justicia UNESA: Meneguhkan Nalar Kritis dan Keberpihakan pada Keadilan",
+    excerpt: "MAPABA II PMII Rayon Inklusif Justicia UNESA 2026 sukses digelar dengan sesi motivasi khusus dari Bupati Mojokerto Gus Barra dan dukungan Ketua DPRD Provinsi Jawa Timur Cak Syafak.",
+    date: "17 Oktober 2026",
+    uploadDate: "2026-10-17",
+    image: "/assets/img/foto/MAPABA 2 (cover).webp",
+    link: "/berita/mapaba-2-rayon-inklusif-justicia-unesa.html",
+    featured: true
   }
 ];
 
@@ -295,64 +305,36 @@ const beritaData = [
 let currentPage = 1;
 const itemsPerPage = 6;
 
-// Fungsi helper: urutkan berita berdasarkan tanggal (terbaru dulu)
-function sortBeritaByDate(data) {
+// Fungsi helper: urutkan berita berdasarkan tanggal unggah (terbaru dulu)
+function sortBeritaByUploadDate(data) {
   return [...data].sort((a, b) => new Date(b.uploadDate) - new Date(a.uploadDate));
 }
 
-// Fungsi untuk mendapatkan berita non-featured - diurutkan berdasarkan tanggal (terbaru dulu)
+// Fungsi helper: urutkan berita berdasarkan ID (terbaru dulu)
+function sortBeritaById(data) {
+  return [...data].sort((a, b) => b.id - a.id);
+}
+
+// Fungsi untuk mendapatkan berita non-featured (untuk daftar berita)
 function getNonFeaturedBerita() {
-  return sortBeritaByDate(
+  return sortBeritaByUploadDate(
     beritaData.filter(berita => !berita.featured)
   );
 }
 
-// Fungsi untuk mendapatkan berita featured - diurutkan berdasarkan tanggal (terbaru dulu)
+// Fungsi untuk mendapatkan berita featured (untuk hero section)
 function getFeaturedBerita() {
-  return sortBeritaByDate(
+  return sortBeritaByUploadDate(
     beritaData.filter(berita => berita.featured)
   );
 }
 
-// Fungsi untuk mendapatkan SEMUA berita - diurutkan berdasarkan tanggal (terbaru dulu)
-function getAllBerita() {
-  return sortBeritaByDate([...beritaData]);
-}
-
-// ===== SLIDER (Kegiatan Terbaru) =====
-function displaySlider() {
-  const container = document.getElementById("hero-slider");
-  if (!container) return;
-
-  const featured = getFeaturedBerita();
-
-  let html = "";
-
-  featured.forEach((item, index) => {
-    html += `
-      <div class="carousel-item ${index === 0 ? "active" : ""}">
-        <img src="${item.image}" class="d-block w-100" style="height:500px; object-fit:cover">
-        <div class="carousel-caption text-start img-bg-shadow p-4">
-          <h3 class="news-text fs-2">${item.title}</h3>
-          <p><i class="bi bi-calendar-event me-2"></i>${item.date}</p>
-          <a href="${item.link}" class="btn btn-light btn-sm">
-            Baca Selengkapnya
-          </a>
-        </div>
-      </div>
-    `;
-  });
-
-  container.innerHTML = html;
-}
-
-// ===== BERITA LIST (Berita Terbaru) =====
+// Fungsi untuk menampilkan berita pada halaman tertentu
 function displayBerita(page) {
   const beritaContainer = document.getElementById('berita-list');
   if (!beritaContainer) return;
 
-  // Tampilkan SEMUA berita (termasuk featured) diurutkan berdasarkan ID
-  const sortedData = getAllBerita();
+  const sortedData = getNonFeaturedBerita();
 
   const start = (page - 1) * itemsPerPage;
   const end = start + itemsPerPage;
@@ -368,12 +350,12 @@ function displayBerita(page) {
             <img src="${berita.image}" class="card-img-top img-news rounded" alt="${berita.title}">
             <div class="card-body ps-0">
               <h3 class="card-title">${berita.title}</h3>
+            </div>
           </a>
           <p class="card-text">${berita.excerpt}</p>
           <p class="text-muted">
             <i class="bi bi-calendar-event me-2"></i>${berita.date}
           </p>
-          </div>
         </div>
       </div>
     `;
@@ -382,34 +364,33 @@ function displayBerita(page) {
   beritaContainer.innerHTML = html;
 }
 
-// ===== PAGINATION =====
+// Fungsi untuk generate pagination buttons
 function generatePagination() {
   const paginationContainer = document.getElementById('pagination-container');
   if (!paginationContainer) return;
 
-  // Gunakan SEMUA berita untuk menghitung total halaman
-  const allBerita = getAllBerita();
-  const totalPages = Math.ceil(allBerita.length / itemsPerPage);
+  const filteredData = getNonFeaturedBerita();
+  const totalPages = Math.ceil(filteredData.length / itemsPerPage);
 
   let html = `
     <nav>
       <ul class="pagination justify-content-center">
         <li class="page-item ${currentPage === 1 ? 'disabled' : ''}">
-          <a class="page-link" href="#" onclick="goToPage(${currentPage - 1})">Previous</a>
+          <a class="page-link" href="#" onclick="goToPage(${currentPage - 1}); return false;">Previous</a>
         </li>
   `;
 
   for (let i = 1; i <= totalPages; i++) {
     html += `
       <li class="page-item ${i === currentPage ? 'active' : ''}">
-        <a class="page-link" href="#" onclick="goToPage(${i})">${i}</a>
+        <a class="page-link" href="#" onclick="goToPage(${i}); return false;">${i}</a>
       </li>
     `;
   }
 
   html += `
         <li class="page-item ${currentPage === totalPages ? 'disabled' : ''}">
-          <a class="page-link" href="#" onclick="goToPage(${currentPage + 1})">Next</a>
+          <a class="page-link" href="#" onclick="goToPage(${currentPage + 1}); return false;">Next</a>
         </li>
       </ul>
     </nav>
@@ -418,70 +399,113 @@ function generatePagination() {
   paginationContainer.innerHTML = html;
 }
 
+// Fungsi untuk pindah ke halaman tertentu
 function goToPage(page) {
-  // Gunakan SEMUA berita untuk validasi
-  const allBerita = getAllBerita();
-  const totalPages = Math.ceil(allBerita.length / itemsPerPage);
+  const nonFeatured = getNonFeaturedBerita();
+  const totalPages = Math.ceil(nonFeatured.length / itemsPerPage);
   
   if (page < 1 || page > totalPages) return;
   
   currentPage = page;
   displayBerita(currentPage);
   generatePagination();
-  
-  // Scroll ke bagian berita
+
   const beritaSection = document.getElementById('berita-terbaru');
   if (beritaSection) {
     beritaSection.scrollIntoView({ behavior: 'smooth' });
   }
 }
 
-// ===== INFINITE SCROLL =====
-let isAutoPaginationEnabled = false;
-let isLoadingMore = false;
-
-function setupInfiniteScroll() {
-  const sentinel = document.getElementById('pagination-sentinel');
-  if (!sentinel) return;
+// Fungsi untuk menampilkan featured berita di hero section
+function displayFeaturedBerita() {
+  const featured = getFeaturedBerita();
   
-  const observer = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting && isAutoPaginationEnabled && !isLoadingMore) {
-        const allBerita = getAllBerita();
-        const totalPages = Math.ceil(allBerita.length / itemsPerPage);
-        
-        if (currentPage < totalPages) {
-          loadNextPage();
-        }
-      }
+  // Main featured (berita pertama)
+  const mainFeatured = featured[0];
+  const mainFeaturedContainer = document.getElementById('main-featured');
+  if (mainFeaturedContainer && mainFeatured) {
+    mainFeaturedContainer.innerHTML = `
+      <div class="card text-white border-0 overflow-hidden h-100">
+        <img src="${mainFeatured.image}" alt="${mainFeatured.title}" class="card-img" style="height: 500px; object-fit: cover" />
+        <div class="card-img-overlay img-bg-shadow d-flex flex-column justify-content-end p-3 p-md-4">
+          <h3 class="card-title news-text text-capitalize fs-2 fs-md-1 mb-2 mb-md-3">${mainFeatured.title}</h3>
+          <div class="d-flex align-items-center gap-2 mb-3">
+            <i class="bi bi-calendar-event fs-6 fs-md-5"></i>
+            <span class="card-subtitle fs-6 fs-md-5">${mainFeatured.date}</span>
+          </div>
+          <a href="${mainFeatured.link}" class="btn btn-light btn-sm text-capitalize align-self-start fs-md-5 py-2 px-3">baca selengkapnya<i class="bi bi-chevron-right ms-1"></i></a>
+        </div>
+      </div>
+    `;
+  }
+  
+  // Side featured (berita kedua dan ketiga)
+  const sideFeatured = featured.slice(1, 3);
+  const sideFeaturedContainer = document.getElementById('side-featured');
+  if (sideFeaturedContainer && sideFeatured.length > 0) {
+    let html = '<div class="row h-100 g-3">';
+    sideFeatured.forEach(berita => {
+      html += `
+        <div class="col-12">
+          <div class="card text-white border-0 h-100 overflow-hidden">
+            <img src="${berita.image}" alt="${berita.title}" class="card-img" style="height: 240px; object-fit:cover">
+            <div class="card-img-overlay img-bg-shadow d-flex flex-column justify-content-end p-3">
+              <h5 class="card-title news-text fs-5 fs-md-6 mb-2">${berita.title}</h5>
+              <div class="d-flex align-items-center gap-2 mb-2">
+                <i class="bi bi-calendar-event fs-7 fs-md-6"></i>
+                <span class="card-subbtitle fs-7 fs-md-6">${berita.date}</span>
+              </div>
+              <a href="${berita.link}" class="btn btn-light btn-sm align-self-start fs-md-5 py-1 px-2">Baca Selengkapnya<i class="bi bi-chevron-right ms-1"></i></a>
+            </div>
+          </div>
+        </div>
+      `;
     });
-  }, {
-    rootMargin: '100px',
-    threshold: 0.1
-  });
-  
-  observer.observe(sentinel);
+    html += '</div>';
+    sideFeaturedContainer.innerHTML = html;
+  }
 }
 
-function loadNextPage() {
-  const allBerita = getAllBerita();
-  const totalPages = Math.ceil(allBerita.length / itemsPerPage);
+// Fungsi untuk mencari berita
+function searchBerita(query) {
+  const allData = sortBeritaByUploadDate([...beritaData]);
+  if (!query || query.trim() === '') {
+    return getNonFeaturedBerita();
+  }
+  const lowerQuery = query.toLowerCase();
+  return allData.filter(berita => 
+    berita.title.toLowerCase().includes(lowerQuery) || 
+    berita.excerpt.toLowerCase().includes(lowerQuery) ||
+    berita.date.toLowerCase().includes(lowerQuery)
+  );
+}
+
+// Fungsi untuk menangani input pencarian
+function handleSearch(event) {
+  const query = event.target.value;
+  const beritaContainer = document.getElementById('berita-list');
+  const paginationContainer = document.getElementById('pagination-container');
   
-  if (currentPage >= totalPages) {
-    const sentinel = document.getElementById('pagination-sentinel');
-    if (sentinel) sentinel.style.display = 'none';
+  if (!beritaContainer) return;
+  
+  currentPage = 1;
+  const filtered = searchBerita(query);
+  const totalPages = Math.ceil(filtered.length / itemsPerPage);
+  
+  if (filtered.length === 0) {
+    beritaContainer.innerHTML = `
+      <div class="col-12 text-center py-5">
+        <h4 class="text-muted">Tidak ada berita yang ditemukan</h4>
+        <p class="text-muted">Coba gunakan kata kunci lain</p>
+      </div>
+    `;
+    if (paginationContainer) paginationContainer.innerHTML = '';
     return;
   }
   
-  isLoadingMore = true;
-  currentPage++;
-  
-  const beritaContainer = document.getElementById('berita-list');
-  if (!beritaContainer) return;
-  
   const startIndex = (currentPage - 1) * itemsPerPage;
   const endIndex = startIndex + itemsPerPage;
-  const beritaToShow = allBerita.slice(startIndex, endIndex);
+  const beritaToShow = filtered.slice(startIndex, endIndex);
   
   let html = '';
   beritaToShow.forEach(berita => {
@@ -492,45 +516,80 @@ function loadNextPage() {
             <img src="${berita.image}" class="card-img-top img-news rounded" alt="${berita.title}">
             <div class="card-body ps-0">
               <h3 class="card-title">${berita.title}</h3>
+            </div>
           </a>
           <p class="card-text">${berita.excerpt}</p>
           <p class="text-muted">
             <i class="bi bi-calendar-event me-2"></i>${berita.date}
           </p>
-          </div>
         </div>
       </div>
     `;
   });
   
-  beritaContainer.insertAdjacentHTML('beforeend', html);
+  beritaContainer.innerHTML = html;
   
-  const paginationContainer = document.getElementById('pagination-container');
-  if (paginationContainer) {
-    const pageItems = paginationContainer.querySelectorAll('.page-item');
-    pageItems.forEach((item) => {
-      item.classList.remove('active');
-      item.removeAttribute('aria-current');
-    });
-    if (pageItems[currentPage]) {
-      pageItems[currentPage].classList.add('active');
-      pageItems[currentPage].setAttribute('aria-current', 'page');
+  if (paginationContainer && filtered.length > 0) {
+    let paginationHtml = `
+      <nav aria-label="Page navigation">
+        <ul class="pagination justify-content-center">
+          <li class="page-item ${currentPage === 1 ? 'disabled' : ''}">
+            <a class="page-link" href="#" onclick="searchGoToPage(${currentPage - 1}, '${query.replace(/'/g, "\'")}'); return false;" tabindex="-1">Previous</a>
+          </li>
+    `;
+    for (let i = 1; i <= totalPages; i++) {
+      paginationHtml += `<li class="page-item ${i === currentPage ? 'active' : ''}"><a class="page-link" href="#" onclick="searchGoToPage(${i}, '${query.replace(/'/g, "\'")}'); return false;">${i}</a></li>`;
     }
+    paginationHtml += `<li class="page-item ${currentPage === totalPages ? 'disabled' : ''}"><a class="page-link" href="#" onclick="searchGoToPage(${currentPage + 1}, '${query.replace(/'/g, "\'")}'); return false;">Next</a></li></ul></nav>`;
+    paginationContainer.innerHTML = paginationHtml;
   }
-  
-  isLoadingMore = false;
 }
 
-function toggleAutoPagination() {
-  isAutoPaginationEnabled = !isAutoPaginationEnabled;
-  localStorage.setItem('autoPaginationEnabled', isAutoPaginationEnabled);
+// Fungsi untuk pindah halaman saat pencarian
+function searchGoToPage(page, query) {
+  const filtered = searchBerita(query);
+  const totalPages = Math.ceil(filtered.length / itemsPerPage);
+  if (page < 1 || page > totalPages) return;
+  currentPage = page;
+  const beritaContainer = document.getElementById('berita-list');
+  if (!beritaContainer) return;
+  const startIndex = (currentPage - 1) * itemsPerPage;
+  const endIndex = startIndex + itemsPerPage;
+  const beritaToShow = filtered.slice(startIndex, endIndex);
+  let html = '';
+  beritaToShow.forEach(berita => {
+    html += `
+      <div class="col-sm-6">
+        <div class="card border-0">
+          <a href="${berita.link}" class="text-decoration-none text-news">
+            <img src="${berita.image}" class="card-img-top img-news rounded" alt="${berita.title}">
+            <div class="card-body ps-0">
+              <h3 class="card-title">${berita.title}</h3>
+            </div>
+          </a>
+          <p class="card-text">${berita.excerpt}</p>
+          <p class="text-muted">
+            <i class="bi bi-calendar-event me-2"></i>${berita.date}
+          </p>
+        </div>
+      </div>
+    `;
+  });
+  beritaContainer.innerHTML = html;
+  const paginationContainer = document.getElementById('pagination-container');
+  if (paginationContainer) {
+    let paginationHtml = `<nav aria-label="Page navigation"><ul class="pagination justify-content-center"><li class="page-item ${currentPage === 1 ? 'disabled' : ''}"><a class="page-link" href="#" onclick="searchGoToPage(${currentPage - 1}, '${query.replace(/'/g, "\'")}'); return false;" tabindex="-1">Previous</a></li>`;
+    for (let i = 1; i <= totalPages; i++) paginationHtml += `<li class="page-item ${i === currentPage ? 'active' : ''}"><a class="page-link" href="#" onclick="searchGoToPage(${i}, '${query.replace(/'/g, "\'")}'); return false;">${i}</a></li>`;
+    paginationHtml += `<li class="page-item ${currentPage === totalPages ? 'disabled' : ''}"><a class="page-link" href="#" onclick="searchGoToPage(${currentPage + 1}, '${query.replace(/'/g, "\'")}'); return false;">Next</a></li></ul></nav>`;
+    paginationContainer.innerHTML = paginationHtml;
+  }
+  const beritaSection = document.getElementById('berita-terbaru');
+  if (beritaSection) beritaSection.scrollIntoView({ behavior: 'smooth' });
 }
 
 // ===== INIT =====
 document.addEventListener("DOMContentLoaded", function () {
-  displaySlider();          // slider atas (Kegiatan Terbaru)
-  displayBerita(1);         // berita mulai dari ID 1 (Berita Terbaru)
+  displayFeaturedBerita();
+  displayBerita(1);
   generatePagination();
-  setupInfiniteScroll();
 });
-

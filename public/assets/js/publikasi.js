@@ -7,18 +7,18 @@ const publikasiData = [
     title: 'MODUL MAPABA 1 Rayon Justicia',
     category: 'modul',
     description: 'Modul Mapaba 1 untuk pengenalan organisasi PMII.',
-    file: '/assets/file/MODUL_MAPABA_1_RAYON_JUSTICIA.pdf',
+    file: '/public/assets/file/MODUL_MAPABA.pdf',
     uploadDate: '2025-11-15',
-    size: '2.4 MB'
+    size: '722 KB'
   },
   {
     id: 2,
-    title: 'MODUL PKD 1 Rayon Justicia (Soon)',
+    title: 'MODUL PKD Rayon Justicia',
     category: 'modul',
-    description: 'Modul PKD 1 untuk pendalaman organisasi PMII.',
-    file: '#',
-    uploadDate: 'Coming Soon',
-    size: '$ MB'
+    description: 'Modul PKD untuk pendalaman organisasi PMII.',
+    file: '/public/assets/file/MODUL_PKD.pdf',
+    uploadDate: '2026-12-19',
+    size: '4.2 MB'
   }
 ];
 

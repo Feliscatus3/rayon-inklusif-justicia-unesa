@@ -4,11 +4,11 @@
 const publikasiData = [
   {
     id: 1,
-    title: 'MODUL MAPABA 1 Rayon Justicia',
+    title: 'MODUL MAPABA Rayon Justicia',
     category: 'modul',
-    description: 'Modul Mapaba 1 untuk pengenalan organisasi PMII.',
+    description: 'Modul Mapaba untuk pengenalan organisasi PMII.',
     file: '/public/assets/file/MODUL_MAPABA.pdf',
-    uploadDate: '2025-11-15',
+    uploadDate: '2026-12-19',
     size: '722 KB'
   },
   {

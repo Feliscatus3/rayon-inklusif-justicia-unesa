@@ -295,7 +295,7 @@ const beritaData = [
     excerpt: "MAPABA II PMII Rayon Inklusif Justicia UNESA 2026 sukses digelar dengan sesi motivasi khusus dari Bupati Mojokerto Gus Barra dan dukungan Ketua DPRD Provinsi Jawa Timur Cak Syafak.",
     date: "17 Oktober 2026",
     uploadDate: "2026-10-17",
-    image: "/assets/img/foto/MAPABA 2 (cover).webp",
+    image: "/assets/img/foto/gus-barra.webp",
     link: "/berita/mapaba-2-rayon-inklusif-justicia-unesa.html",
     featured: true
   }
